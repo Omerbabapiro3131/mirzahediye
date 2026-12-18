@@ -82,17 +82,17 @@ function run(){[s1,s2,s3,s4,s5b,finish][current]();}
 function msg(t,ok){var m=$("m");m.style.color=ok?"var(--ok)":"var(--bad)";m.textContent=t;}
 function bar(ms){var b=document.querySelector(".bar i");if(!b)return;b.style.transition="none";b.style.transform="scaleX(1)";b.offsetWidth;b.style.transition="transform "+ms+"ms linear";b.style.transform="scaleX(0)";}
 
-/* 1: 6 sn'de 40 tıklama */
 function s1(){
-  stageEl.innerHTML='<h2>Hız Testi</h2><p>6 saniyede 40 kez tıkla!</p><div class="big" id="c">0</div><div class="bar"><i></i></div><button id="b">BAŞLA</button><div class="msg" id="m"></div>';
+  stageEl.innerHTML='<h2>Hız Testi</h2><p>5 saniyede 20 kez tıkla!</p><div class="big" id="c">0</div><div class="bar"><i></i></div><button id="b">BAŞLA</button><div class="msg" id="m"></div>';
   var n=0,on=false,b=$("b");
   b.onclick=function(){
-    if(!on){on=true;n=0;$("c").textContent=0;msg("");b.textContent="TIKLA!";bar(6000);
-      later(function(){on=false;b.textContent="TEKRAR DENE";msg("Süre bitti, "+n+" tıkladın.",false);},6000);
+    if(!on){on=true;n=0;$("c").textContent=0;msg("");b.textContent="TIKLA!";bar(5000);
+      later(function(){on=false;b.textContent="TEKRAR DENE";msg("Süre bitti, "+n+" tıkladın.",false);},5000);
     }else{n++;$("c").textContent=n;
-      if(n>=40){clearAll();on=false;b.disabled=true;msg("Harika!",true);later(next,900);}}
+      if(n>=20){clearAll();on=false;b.disabled=true;msg("Harika!",true);later(next,900);}}
   };
 }
+
 
 /* 2: 8 soru, her biri 9 sn, yanlışta baştan */
 function s2(){
