@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MİRZA Oyun Merkezi</title>
+<meta name="claude:search" content="Mirza için hazırlanmış neon arcade temalı oyun sitesi. Beş zor aşama (hız, matematik, hafıza, refleks, köstebek) geçilince ya da tembel butonuna basılınca oyunun indirme bağlantısı 5 saniyelik geri sayımdan sonra açılır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg1:#f1ecff;--bg2:#ffe9f6;--card:rgba(255,255,255,.75);--text:#1d1a33;--muted:#6b6785;--a:#6c3df5;--b:#ff2e93;--ok:#0f9d58;--bad:#e0334c;--line:rgba(108,61,245,.25)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0b0720;--bg2:#1c0b33;--card:rgba(30,22,64,.7);--text:#f0edff;--muted:#a29cc8;--a:#9b7bff;--b:#ff4fa8;--ok:#2ee283;--bad:#ff5a73;--line:rgba(155,123,255,.35)}}
+:root[data-theme="dark"]{--bg1:#0b0720;--bg2:#1c0b33;--card:rgba(30,22,64,.7);--text:#f0edff;--muted:#a29cc8;--a:#9b7bff;--b:#ff4fa8;--ok:#2ee283;--bad:#ff5a73;--line:rgba(155,123,255,.35)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:20px;
+background:radial-gradient(circle at 15% 10%,var(--a) -30%,transparent 45%),radial-gradient(circle at 85% 90%,var(--b) -30%,transparent 45%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed}
+.wrap{width:100%;max-width:640px}
+h1{text-align:center;font-size:clamp(2.2rem,9vw,3.4rem);margin:8px 0 0;letter-spacing:6px;font-weight:900;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 14px var(--b))}}
+.sub{text-align:center;color:var(--muted);margin:4px 0 18px}
+.steps{display:flex;gap:6px;margin-bottom:6px}
+.dot{flex:1;height:10px;border-radius:99px;background:var(--card);border:1px solid var(--line);transition:.4s}
+.dot.done{background:linear-gradient(90deg,var(--ok),var(--a));border-color:transparent}
+.dot.now{background:linear-gradient(90deg,var(--a),var(--b));border-color:transparent;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.lbl{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:12px}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:26px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.card h2{margin:0 0 6px}
+.card p{color:var(--muted);margin:6px 0 10px}
+button,.btn{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border:0;border-radius:14px;padding:13px 24px;font-size:1.05rem;font-weight:700;cursor:pointer;margin:6px;text-decoration:none;display:inline-block;transition:transform .1s}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.45}
+input{padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--text);font-size:1.2rem;width:min(100%,260px);text-align:center}
+.big{font-size:2.6rem;font-weight:800;margin:10px 0}
+.msg{min-height:1.5em;margin-top:8px;font-weight:700}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px auto;max-width:360px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--a),var(--b));transform-origin:left}
+.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:14px auto}
+.pad{height:80px;border-radius:16px;background:var(--line);margin:0;padding:0}
+.pad.lit{background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 22px var(--b)}
+.react{height:170px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;cursor:pointer;user-select:none;margin:12px 0;background:#777}
+.react.red{background:var(--bad)}.react.green{background:var(--ok)}
+.count{font-size:4.5rem;font-weight:900;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lazy{display:block;margin:18px auto 0;background:transparent;border:2px dashed var(--b);color:var(--b);font-size:.95rem;padding:11px 18px}
+.lazy:hover{background:var(--b);color:#fff}
+canvas{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="wrap">
+  <h1>MİRZA</h1>
+  <div class="sub" id="sub"></div>
+  <div class="steps" id="steps"></div>
+  <div class="lbl" id="lbl"></div>
+  <div class="card" id="stage"></div>
+  <button class="lazy" id="lz">😴 ÜŞENDİM, BANA DİREK OYUNU VER</button>
+</div>
+
+<script>
+/* ===== BURAYI KENDİN DOLDUR ===== */
+var GAME_NAME = "GTA 6";
+var GAME_URL  = "https://www.fullprogramlarindir.net/gta-6-indir-full-dlc-1.html";   // indirme linki
+/* ================================= */
+
+var NAMES=["Hız Testi","Matematik","Hafıza","Refleks","Köstebek Avı"];
+var TOTAL=NAMES.length, current=0, timers=[];
+var $=function(i){return document.getElementById(i)};
+var stageEl=$("stage");
+$("sub").textContent="5 aşamayı geç, "+GAME_NAME+" senin olsun!";
+for(var k=0;k<TOTAL;k++){var d=document.createElement("div");d.className="dot";d.id="d"+k;$("steps").appendChild(d);}
+
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
+function clearAll(){timers.forEach(clearTimeout);timers=[]}
+function setDots(){
+  for(var i=0;i<TOTAL;i++)$("d"+i).className="dot"+(i<current?" done":(i===current?" now":""));
+  $("lbl").textContent=current<TOTAL?"Aşama "+(current+1)+"/"+TOTAL+" · "+NAMES[current]:"Tüm aşamalar tamam!";
+}
+function next(){clearAll();current++;setDots();run();}
+function run(){[s1,s2,s3,s4,s5b,finish][current]();}
+function msg(t,ok){var m=$("m");m.style.color=ok?"var(--ok)":"var(--bad)";m.textContent=t;}
+function bar(ms){var b=document.querySelector(".bar i");if(!b)return;b.style.transition="none";b.style.transform="scaleX(1)";b.offsetWidth;b.style.transition="transform "+ms+"ms linear";b.style.transform="scaleX(0)";}
+
+/* 1: 6 sn'de 40 tıklama */
+function s1(){
+  stageEl.innerHTML='<h2>Hız Testi</h2><p>6 saniyede 40 kez tıkla!</p><div class="big" id="c">0</div><div class="bar"><i></i></div><button id="b">BAŞLA</button><div class="msg" id="m"></div>';
+  var n=0,on=false,b=$("b");
+  b.onclick=function(){
+    if(!on){on=true;n=0;$("c").textContent=0;msg("");b.textContent="TIKLA!";bar(6000);
+      later(function(){on=false;b.textContent="TEKRAR DENE";msg("Süre bitti, "+n+" tıkladın.",false);},6000);
+    }else{n++;$("c").textContent=n;
+      if(n>=40){clearAll();on=false;b.disabled=true;msg("Harika!",true);later(next,900);}}
+  };
+}
+
+/* 2: 8 soru, her biri 9 sn, yanlışta baştan */
+function s2(){
+  var q=0;
+  function ask(){
+    clearAll();
+    var a=Math.floor(Math.random()*20)+5,b=Math.floor(Math.random()*9)+2,c=Math.floor(Math.random()*5)+2,t=Math.floor(Math.random()*3),txt,ans;
+    if(t===0){txt=a+" + "+b;ans=a+b;}
+    else if(t===1){txt=(a+b)+" − "+c;ans=a+b-c;}
+    else{txt=b+" × "+c;ans=b*c;}
+    stageEl.innerHTML='<h2>Matematik ('+(q+1)+'/5)</h2><p>Her soruya 15 saniyen var, kolay gelsin!</p><div class="big">'+txt+' = ?</div><div class="bar"><i></i></div><input id="i" type="number" inputmode="numeric"><br><button id="b">Gönder</button><div class="msg" id="m"></div>';
+    bar(15000);var i=$("i");i.focus();
+    function fail(w){clearAll();msg(w,false);later(ask,1200);}
+    function go(){
+      if(parseInt(i.value,10)===ans){q++;if(q>=5){clearAll();next();}else ask();}
+      else fail("Yanlış! Cevap "+ans+" idi.");
+    }
+    $("b").onclick=go;i.onkeydown=function(e){if(e.key==="Enter")go();};
+    later(function(){fail("Süre doldu!");},15000);
+  }
+  ask();
+}
+
+/* 3: Simon, 9 pad, 8 tur */
+function s3(){
+  stageEl.innerHTML='<h2>Hafıza</h2><p>Yanan sırayı aynen tekrar et. 8 tur geç!</p><div class="pads" id="p"></div><div class="msg" id="m"></div><button id="b">BAŞLA</button>';
+  var pads=[],seq=[],pos=0,ok=false,p=$("p"),b=$("b");
+  for(var i=0;i<9;i++){(function(i){
+    var d=document.createElement("button");d.className="pad";
+    d.onclick=function(){
+      if(!ok)return;flash(i,180);
+      if(i!==seq[pos]){ok=false;msg("Yanlış! Baştan.",false);b.disabled=false;b.textContent="TEKRAR";return;}
+      pos++;
+      if(pos===seq.length){ok=false;if(seq.length>=8){msg("Mükemmel!",true);later(next,900);}else later(add,700);}
+    };
+    p.appendChild(d);pads.push(d);
+  })(i);}
+  function flash(i,ms){pads[i].classList.add("lit");later(function(){pads[i].classList.remove("lit")},ms);}
+  function play(){ok=false;msg("İzle...",true);seq.forEach(function(s,k){later(function(){flash(s,320)},k*550+300)});later(function(){ok=true;pos=0;msg("Sıra sende! ("+seq.length+" adım)",true)},seq.length*550+400);}
+  function add(){seq.push(Math.floor(Math.random()*9));play();}
+  b.onclick=function(){seq=[];b.disabled=true;add();};
+}
+
+/* 4: Refleks, 6 tur, 380 ms altı */
+function s4(){
+  stageEl.innerHTML='<h2>Refleks</h2><p>Yeşil olunca hemen tıkla. 6 tur, her biri 450 ms altında olmalı. Erken basarsan baştan!</p><div class="react" id="r">Başlamak için tıkla</div><div class="msg" id="m"></div>';
+  var r=$("r"),state="idle",t0=0,round=0;
+  function start(){state="wait";r.className="react red";r.textContent="Bekle... ("+(round+1)+"/6)";
+    later(function(){state="go";r.className="react green";r.textContent="ŞİMDİ!";t0=performance.now();},1200+Math.random()*2500);}
+  r.onclick=function(){
+    if(state==="idle"){round=0;msg("");start();}
+    else if(state==="wait"){clearAll();state="idle";round=0;r.className="react";r.textContent="Erken bastın! Tekrar tıkla";msg("Çok erken!",false);}
+    else if(state==="go"){
+      var ms=Math.round(performance.now()-t0);
+      if(ms<450){round++;msg(ms+" ms ✓",true);
+        if(round>=6){state="done";r.className="react green";r.textContent="Tamam!";later(next,900);}else{state="idle2";later(start,600);}}
+      else{state="idle";round=0;r.className="react";r.textContent="Yavaş: "+ms+" ms. Tekrar tıkla";msg("450 ms altı lazım!",false);}
+    }
+  };
+}
+
+/* 5: Kelime avı, 3 kelime, 18 sn */
+function s5(){
+  var words=["ŞAMPİYON","KLAVYE","EFSANE","MACERA","KARAKTER","GÖREV","DÜNYA","SAVAŞÇI","İKSİR","HAZİNE"];
+  var left=3,w,sh;
+  function pick(){
+    clearAll();
+    w=words[Math.floor(Math.random()*words.length)];
+    do{sh=w.split("").sort(function(){return Math.random()-.5}).join("");}while(sh===w);
+    stageEl.innerHTML='<h2>Kelime Avı</h2><p>Harfleri düzelt! Kalan: '+left+' kelime · 18 sn</p><div class="big" style="letter-spacing:6px">'+sh+'</div><div class="bar"><i></i></div><input id="i" type="text" autocomplete="off"><br><button id="b">Gönder</button><div class="msg" id="m"></div>';
+    bar(18000);var i=$("i");i.focus();
+    function go(){
+      if(i.value.trim().toLocaleUpperCase("tr")===w){left--;if(left===0){clearAll();next();}else pick();}
+      else{msg("Yanlış, tekrar dene!",false);}
+    }
+    $("b").onclick=go;i.onkeydown=function(e){if(e.key==="Enter")go();};
+    later(function(){left=3;msg("Süre doldu! Baştan.",false);later(pick,1200);},18000);
+  }
+  pick();
+}
+
+/* 5b: Köstebek Avı, 20 sn'de 14 vuruş */
+function s5b(){
+  stageEl.innerHTML='<h2>Köstebek Avı</h2><p>Çıkan köstebeğe 🐹 hızlıca tıkla! 20 saniyede 14 tane vur.</p><div class="big" id="c">0 / 14</div><div class="bar"><i></i></div><div class="pads" id="p"></div><button id="b">BAŞLA</button><div class="msg" id="m"></div>';
+  var cells=[],hits=0,on=false,cur=-1,st=0,p=$("p"),b=$("b");
+  for(var i=0;i<9;i++){(function(i){
+    var d=document.createElement("button");d.className="pad";d.style.fontSize="2rem";
+    d.onclick=function(){
+      if(!on||i!==cur)return;
+      hits++;$("c").textContent=hits+" / 14";
+      if(hits>=14){on=false;clearAll();clr();msg("Harika!",true);later(next,900);}else spawn();
+    };
+    p.appendChild(d);cells.push(d);
+  })(i);}
+  function clr(){if(cur>=0){cells[cur].textContent="";cells[cur].classList.remove("lit");}cur=-1;}
+  function spawn(){
+    if(!on)return;
+    clearTimeout(st);clr();
+    var n,old=cur;do{n=Math.floor(Math.random()*9);}while(n===old);
+    cur=n;cells[n].textContent="🐹";cells[n].classList.add("lit");
+    st=later(spawn,800);
+  }
+  b.onclick=function(){
+    hits=0;on=true;$("c").textContent="0 / 14";b.disabled=true;msg("");bar(20000);spawn();
+    later(function(){if(!on)return;on=false;clearTimeout(st);clr();b.disabled=false;b.textContent="TEKRAR";msg("Süre bitti, "+hits+" vurdun.",false);},20000);
+  };
+}
+
+/* 6: Gizli şifre, 3 haneli, 8 hak */
+function s6(){
+  var code=Math.floor(Math.random()*900)+100,tries=8;
+  function draw(hint){
+    stageEl.innerHTML='<h2>Gizli Şifre</h2><p>100-999 arası 3 haneli kodu bul! Kalan hak: <b>'+tries+'</b></p><div class="big">🔐</div><input id="i" type="number" inputmode="numeric"><br><button id="b">Dene</button><div class="msg" id="m"></div>';
+    var i=$("i");i.focus();
+    function go(){
+      var v=parseInt(i.value,10);
+      if(v===code){msg("Kasa açıldı!",true);$("b").disabled=true;later(next,900);return;}
+      tries--;
+      if(tries===0){code=Math.floor(Math.random()*900)+100;tries=8;draw("Haklar bitti! Yeni şifre seçildi.");return;}
+      draw(v<code?"⬆️ Daha BÜYÜK bir sayı":"⬇️ Daha KÜÇÜK bir sayı");
+    }
+    $("b").onclick=go;i.onkeydown=function(e){if(e.key==="Enter")go();};
+    if(hint)msg(hint,false);
+  }
+  draw();
+}
+
+/* Final: geri sayım ve indirme */
+function finish(lazy){
+  setDots();confetti();$("lz").style.display="none";
+  var head=lazy?'<h2>😒 AMAN İYİ BE AL LAN AL, BİŞEYİDE BECER!</h2><p>Tembel seni. <b id="gn"></b> indirme linki</p>':'<h2>🎉 Tebrikler MİRZA!</h2><p>Tüm aşamaları geçtin. <b id="gn"></b> indirme linki</p>';
+  stageEl.innerHTML=head+'<div class="count" id="n">5</div><p id="t">saniye sonra açılacak...</p><a class="btn" id="o" target="_blank" rel="noopener">Hemen aç</a><p style="margin-top:18px;font-weight:800;color:var(--b)">NOT: EĞER BECEREMEZSEN ABİNE YAPTIR O YAPAR</p>';
+  $("gn").textContent=GAME_NAME;
+  $("o").href=GAME_URL;
+  var n=5;
+  (function tick(){
+    $("n").textContent=n;
+    if(n===0){$("t").textContent="Link açılıyor...";window.location.href=GAME_URL;return;}
+    n--;later(tick,1000);
+  })();
+}
+
+/* Konfeti */
+function confetti(){
+  var c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  var p=[];for(var i=0;i<140;i++)p.push({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,s:5+Math.random()*7,h:Math.random()*360});
+  var f=0;(function a(){x.clearRect(0,0,c.width,c.height);
+    p.forEach(function(o){o.y+=o.v;o.x+=Math.sin(o.y/30);x.fillStyle="hsl("+o.h+",90%,60%)";x.fillRect(o.x,o.y,o.s,o.s);});
+    if(++f<260)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height);})();
+}
+
+$("lz").onclick=function(){clearAll();current=TOTAL;finish(true);};
+setDots();run();
+</script>
+</body>
+</html>
